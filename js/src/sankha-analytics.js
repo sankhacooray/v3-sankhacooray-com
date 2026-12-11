@@ -216,18 +216,25 @@
       (rankText ? ' · network rank ' + rankText : '') +
       '\nNetwork live now: ' + num(netLive) + ' active';
 
-    var pill = document.createElement('div');
-    pill.id = 'sankha-fame-badge';
-    pill.setAttribute('role', 'status');
-    pill.setAttribute('title', title);
-
-    var dot = document.createElement('span');
-    dot.className = 'sfb-dot' + (netLive > 0 ? ' sfb-live' : '');
-
     var text = document.createElement('span');
     text.className = 'sfb-text';
     text.textContent = label;
     if (rankText) text.textContent += ' · ' + rankText;
+
+    // Collapsed to the dot so it never covers the page; hover, focus or a tap opens the full chip.
+    var pill = document.createElement('div');
+    pill.id = 'sankha-fame-badge';
+    pill.setAttribute('role', 'status');
+    pill.setAttribute('title', title);
+    pill.setAttribute('tabindex', '0');
+    pill.setAttribute('aria-label', text.textContent || label);
+
+    var dot = document.createElement('span');
+    dot.className = 'sfb-dot' + (netLive > 0 ? ' sfb-live' : '');
+
+    pill.addEventListener('click', function () { pill.classList.toggle('sfb-open'); });
+    pill.addEventListener('mouseleave', function () { pill.classList.remove('sfb-open'); });
+    pill.addEventListener('blur', function () { pill.classList.remove('sfb-open'); });
 
     pill.appendChild(dot);
     pill.appendChild(text);
@@ -242,23 +249,27 @@
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var css = [
       '#sankha-fame-badge{',
-        'position:fixed;right:14px;bottom:14px;z-index:2147483000;',
-        'display:flex;align-items:center;gap:7px;',
-        'padding:6px 11px;border-radius:999px;',
+        'position:fixed;right:8px;bottom:8px;z-index:2147483000;',
+        'display:flex;align-items:center;gap:0;',
+        'padding:5px;border-radius:999px;',
         'font:500 12px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;',
         'color:#e8e8ee;background:rgba(18,18,22,.82);',
         '-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);',
         'border:1px solid rgba(255,255,255,.12);',
         'box-shadow:0 4px 16px rgba(0,0,0,.28);',
-        'user-select:none;cursor:default;',
+        'user-select:none;cursor:default;outline:none;',
         'opacity:0;transform:translateY(6px);',
         (reduce ? '' : 'transition:opacity .4s ease,transform .4s ease;'),
         'animation:sfb-in .01s forwards;',
       '}',
       '@keyframes sfb-in{to{opacity:1;transform:translateY(0)}}',
+      '#sankha-fame-badge .sfb-text{display:none;white-space:nowrap;}',
+      '#sankha-fame-badge:hover,#sankha-fame-badge:focus-visible,#sankha-fame-badge.sfb-open{padding:6px 11px;gap:7px}',
+      '#sankha-fame-badge:hover .sfb-text,#sankha-fame-badge:focus-visible .sfb-text,#sankha-fame-badge.sfb-open .sfb-text{display:inline}',
+      '#sankha-fame-badge:focus-visible{box-shadow:0 0 0 2px #37d67a}',
       '#sankha-fame-badge .sfb-dot{',
         'width:7px;height:7px;border-radius:50%;flex:0 0 auto;',
-        'background:#8a8a93;',
+        'background:#37d67a;',
       '}',
       '#sankha-fame-badge .sfb-dot.sfb-live{background:#37d67a;',
         (reduce ? '' : 'box-shadow:0 0 0 0 rgba(55,214,122,.6);animation:sfb-pulse 2s infinite;'),
